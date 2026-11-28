@@ -24,6 +24,7 @@ import com.android.billingclient.api.QueryPurchasesParams
 import io.github.xiaotong6666.maihoku.R
 import io.github.xiaotong6666.maihoku.features.billing.BillingDiagnostics
 import io.github.xiaotong6666.maihoku.features.billing.PlayBillingCompatibility
+import io.github.xiaotong6666.maihoku.features.googleone.account.GoogleOneAccountHint
 import io.github.xiaotong6666.maihoku.features.googleone.billing.GoogleOneOffer
 import io.github.xiaotong6666.maihoku.features.googleone.billing.GoogleOneReplacementPolicy
 import io.github.xiaotong6666.maihoku.features.googleone.billing.OfferPhase
@@ -89,6 +90,10 @@ internal class GoogleOneBillingSession(activity: Activity) : GoogleOneSessionAcc
     private var multiCheckoutInFlight = false
     private val uiHandler = Handler(Looper.getMainLooper())
 
+    init {
+        GoogleOneAccountHint.load(activity.applicationContext)
+    }
+
     private fun offerFrom(product: ProductDetails, offer: ProductDetails.SubscriptionOfferDetails): GoogleOneOffer = GoogleOneOffer.from(product, offer)
 
     fun showMenu() {
@@ -115,6 +120,8 @@ internal class GoogleOneBillingSession(activity: Activity) : GoogleOneSessionAcc
                 { subscriptions.showEntitlementVerification() },
             text(activity, R.string.googleone_menu_play_subscriptions) to
                 { openPlaySubscriptions(activity) },
+            text(activity, R.string.googleone_menu_account, accountSummary(activity)) to
+                { showAccountPicker(activity) },
             text(activity, R.string.googleone_menu_plan_a) to
                 { planA.showPlanAPreview() },
             text(activity, R.string.googleone_probe_title) to
@@ -135,6 +142,39 @@ internal class GoogleOneBillingSession(activity: Activity) : GoogleOneSessionAcc
             }
             .setNegativeButton(text(activity, R.string.googleone_cancel), null)
             .show()
+    }
+
+    /** Short description of the account that offers and checkout will use. */
+    private fun accountSummary(activity: Activity): String {
+        GoogleOneAccountHint.selectedAccount?.let { return it }
+        val observed = GoogleOneAccountHint.observedAccount
+            ?: return text(activity, R.string.googleone_account_auto_pending_short)
+        return text(activity, R.string.googleone_account_auto_short, observed)
+    }
+
+    private fun showAccountPicker(activity: Activity) {
+        val accounts = GoogleOneAccountHint.googleAccounts(activity)
+        val observed = GoogleOneAccountHint.observedAccount
+        val autoLabel = if (observed != null) {
+            text(activity, R.string.googleone_account_auto_detected, observed)
+        } else {
+            text(activity, R.string.googleone_account_auto_pending)
+        }
+        val entries = (listOf(autoLabel) + accounts).toTypedArray()
+        val selected = GoogleOneAccountHint.selectedAccount
+        val checked = if (selected == null) 0 else accounts.indexOf(selected).let { if (it < 0) 0 else it + 1 }
+        AlertDialog.Builder(activity)
+            .setTitle(text(activity, R.string.googleone_account_title))
+            .setSingleChoiceItems(entries, checked) { dialog, index ->
+                GoogleOneAccountHint.select(activity, if (index == 0) null else accounts[index - 1])
+                dialog.dismiss()
+                Toast.makeText(activity, text(activity, R.string.googleone_account_saved, accountSummary(activity)), Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(text(activity, R.string.googleone_cancel), null)
+            .show()
+        if (accounts.isEmpty()) {
+            Toast.makeText(activity, text(activity, R.string.googleone_account_list_empty), Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun showPlayCompatibility() {
