@@ -43,6 +43,14 @@
     <string name="googleone_report_share_failed">无法打开系统分享界面。</string>
     <string name="googleone_menu_play_subscriptions">打开 Play 订阅管理</string>
     <string name="googleone_play_subscriptions_failed">无法打开 Google Play 订阅管理页面。</string>
+    <string name="googleone_menu_account">优惠与结算使用的账号：%1$s</string>
+    <string name="googleone_account_title">优惠与结算使用的账号</string>
+    <string name="googleone_account_auto_detected">自动：跟随 Google One（%1$s）</string>
+    <string name="googleone_account_auto_pending">自动：跟随 Google One（尚未检测到）</string>
+    <string name="googleone_account_auto_short">自动（%1$s）</string>
+    <string name="googleone_account_auto_pending_short">自动（尚未检测到）</string>
+    <string name="googleone_account_saved">当前使用：%1$s</string>
+    <string name="googleone_account_list_empty">Google One 在此设备上看不到任何 Google 账号。</string>
     <string name="googleone_menu_status">查看当前订阅（只读）</string>
     <string name="googleone_custom_skus_title">查询指定 SKU</string>
     <string name="googleone_custom_skus_hint">g1.2tb.ai.18months_eft\ng1.play.20tb</string>
