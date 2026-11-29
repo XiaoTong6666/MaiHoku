@@ -41,6 +41,28 @@ internal object GoogleOneSkuDiscovery {
     private val fixedPriceTiers = listOf("100gb", "200gb", "2tb", "30gb")
     private val fixedPrices = listOf("0.49", "0.99", "1.49", "2.49", "4.99")
 
+    private val priorityTiers = listOf("ai.ultra", "ai.pro", "play.20tb", "play.ai.pro", "20tb", "30tb")
+    private val priorityDiscounts = listOf(75, 80, 85, 90)
+
+    private fun priorityFreeCandidates() = sequence {
+        for (tier in priorityTiers) {
+            val root = "g1.$tier"
+            yield(root)
+            yield("$root.annual")
+            yield("$root.1month_eft")
+            yield("$root.1month_eft.acq")
+            yield("$root.12months_eft")
+        }
+    }
+
+    private fun priorityPaidCandidates() = sequence {
+        for (tier in priorityTiers) {
+            for (discount in priorityDiscounts) {
+                yield("g1.$tier.3months_ip_${discount}p.acq")
+            }
+        }
+    }
+
     private fun freeCandidates() = sequence {
         for (tier in tiers) {
             for (period in periods) {
@@ -82,9 +104,9 @@ internal object GoogleOneSkuDiscovery {
         val observed = GoogleOneObservedSkus.productIds.asSequence()
         return when (family) {
             Family.OBSERVED -> known + observed + presets
-            Family.FREE_TRIAL -> known + observed.filter { "_ip" !in it } + freeCandidates()
-            Family.INTRO_PRICE -> known + observed.filter { "_ip" in it || "_eft" !in it } + presets + paidCandidates()
-            Family.MIXED -> known + observed + presets + freeCandidates() + paidCandidates()
+            Family.FREE_TRIAL -> known + priorityFreeCandidates() + observed.filter { "_ip" !in it } + freeCandidates()
+            Family.INTRO_PRICE -> known + priorityPaidCandidates() + observed.filter { "_ip" in it || "_eft" !in it } + presets + paidCandidates()
+            Family.MIXED -> known + priorityFreeCandidates() + priorityPaidCandidates() + observed + presets + freeCandidates() + paidCandidates()
         }.distinct().toList()
     }
 }
