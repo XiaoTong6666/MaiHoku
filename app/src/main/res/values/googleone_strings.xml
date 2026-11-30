@@ -43,6 +43,14 @@
     <string name="googleone_report_share_failed">Unable to open the system sharing dialog.</string>
     <string name="googleone_menu_play_subscriptions">Manage subscriptions in Play</string>
     <string name="googleone_play_subscriptions_failed">Unable to open Google Play subscription management.</string>
+    <string name="googleone_menu_account">Account for offers and checkout: %1$s</string>
+    <string name="googleone_account_title">Account for offers and checkout</string>
+    <string name="googleone_account_auto_detected">Auto: follow Google One (%1$s)</string>
+    <string name="googleone_account_auto_pending">Auto: follow Google One (not detected yet)</string>
+    <string name="googleone_account_auto_short">Auto (%1$s)</string>
+    <string name="googleone_account_auto_pending_short">Auto (not detected yet)</string>
+    <string name="googleone_account_saved">Using: %1$s</string>
+    <string name="googleone_account_list_empty">Google One cannot see any Google accounts on this device.</string>
     <string name="googleone_menu_status">Current subscriptions (read-only)</string>
     <string name="googleone_custom_skus_title">Query specific SKUs</string>
     <string name="googleone_custom_skus_hint">g1.2tb.ai.18months_eft\ng1.play.20tb</string>
