@@ -9,6 +9,7 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import io.github.xiaotong6666.maihoku.R
 import io.github.xiaotong6666.maihoku.features.billing.BillingDiagnostics
+import io.github.xiaotong6666.maihoku.features.googleone.account.GoogleOneAccountHint
 import io.github.xiaotong6666.maihoku.features.googleone.billing.HostBillingAdapter
 import io.github.xiaotong6666.maihoku.hook.BaseHook
 import io.github.xiaotong6666.maihoku.hook.HookRuntime
@@ -70,6 +71,12 @@ object GoogleOneHook : BaseHook() {
                 val activity = thisObject as? Activity ?: return@before
                 sessions.remove(activity)?.close()
             }
+        }
+        try {
+            GoogleOneAccountHint.install(runtime)
+        } catch (error: Throwable) {
+            // The offer inspector stays usable without it; the Play Store then picks the account itself.
+            Log.e(TAG, "Failed to install the account hint hook", error)
         }
         Log.i(TAG, "Google One offer inspector hooks installed")
     }
