@@ -55,6 +55,8 @@
     <string name="googleone_account_auto_short">Auto (%1$s)</string>
     <string name="googleone_account_auto_pending_short">Auto (not detected yet)</string>
     <string name="googleone_account_saved">Using: %1$s</string>
+    <string name="googleone_account_selection_unavailable">The saved account is no longer visible. Account selection reset to automatic.</string>
+    <string name="googleone_account_list_failed">Unable to check which Google accounts are available. The saved choice was kept.</string>
     <string name="googleone_account_list_empty">Google One cannot see any Google accounts on this device.</string>
     <string name="googleone_menu_status">Current subscriptions (read-only)</string>
     <string name="googleone_menu_play_diagnostics">Play checkout and account diagnostics…</string>

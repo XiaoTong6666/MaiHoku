@@ -83,12 +83,19 @@ internal object GoogleOneAccountHint {
         Log.i(TAG, "Account selection changed: " + (selected?.let(::mask) ?: "auto"))
     }
 
-    /** Google accounts visible to the host app. Empty if the account list cannot be read. */
-    fun googleAccounts(context: Context): List<String> = try {
+    /** Google accounts visible to the host app, or null when the list could not be read. */
+    fun googleAccounts(context: Context): List<String>? = try {
         AccountManager.get(context).getAccountsByType(GOOGLE_ACCOUNT_TYPE).map { it.name }.distinct().sorted()
-    } catch (error: Throwable) {
+    } catch (error: Exception) {
         Log.w(TAG, "Unable to list Google accounts", error)
-        emptyList()
+        null
+    }
+
+    fun clearUnavailableSelection(context: Context, accounts: List<String>): Boolean {
+        val manual = selected ?: return false
+        if (manual in accounts) return false
+        select(context, null)
+        return true
     }
 
     private fun onAccountNameWritten(value: String?) {

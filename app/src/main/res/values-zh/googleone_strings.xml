@@ -55,6 +55,8 @@
     <string name="googleone_account_auto_short">自动（%1$s）</string>
     <string name="googleone_account_auto_pending_short">自动（尚未检测到）</string>
     <string name="googleone_account_saved">当前使用：%1$s</string>
+    <string name="googleone_account_selection_unavailable">之前选择的账号已不可见，已切回自动选择。</string>
+    <string name="googleone_account_list_failed">无法读取可用的 Google 账号，已保留之前的选择。</string>
     <string name="googleone_account_list_empty">Google One 在此设备上看不到任何 Google 账号。</string>
     <string name="googleone_menu_status">查看当前订阅（只读）</string>
     <string name="googleone_menu_play_diagnostics">Play收银台与账号诊断…</string>

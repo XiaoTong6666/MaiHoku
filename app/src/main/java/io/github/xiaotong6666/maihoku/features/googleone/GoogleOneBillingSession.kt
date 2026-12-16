@@ -99,6 +99,11 @@ internal class GoogleOneBillingSession(activity: Activity) : GoogleOneSessionAcc
     fun showMenu() {
         val activity = activityRef.get() ?: return
         if (closed || activity.isFinishing || activity.isDestroyed) return
+        if (GoogleOneAccountHint.selectedAccount != null) {
+            GoogleOneAccountHint.googleAccounts(activity)?.let { accounts ->
+                clearUnavailableAccount(activity, accounts)
+            }
+        }
         val entries: List<Pair<String, () -> Unit>> = listOf(
             text(activity, R.string.googleone_menu_default, GoogleOneSkuCatalog.defaultProducts.size) to
                 { query(GoogleOneSkuCatalog.defaultProducts) },
@@ -152,8 +157,18 @@ internal class GoogleOneBillingSession(activity: Activity) : GoogleOneSessionAcc
         return text(activity, R.string.googleone_account_auto_short, observed)
     }
 
+    private fun clearUnavailableAccount(activity: Activity, accounts: List<String>): Boolean {
+        if (!GoogleOneAccountHint.clearUnavailableSelection(activity, accounts)) return false
+        notice(R.string.googleone_account_selection_unavailable)
+        return true
+    }
+
     private fun showAccountPicker(activity: Activity) {
-        val accounts = GoogleOneAccountHint.googleAccounts(activity)
+        val accounts = GoogleOneAccountHint.googleAccounts(activity) ?: run {
+            notice(R.string.googleone_account_list_failed)
+            return
+        }
+        clearUnavailableAccount(activity, accounts)
         val observed = GoogleOneAccountHint.observedAccount
         val autoLabel = if (observed != null) {
             text(activity, R.string.googleone_account_auto_detected, observed)
@@ -386,6 +401,18 @@ internal class GoogleOneBillingSession(activity: Activity) : GoogleOneSessionAcc
     ) {
         if (closed) return
         val activity = activityRef.get() ?: return
+        if (GoogleOneAccountHint.selectedAccount != null) {
+            val accounts = GoogleOneAccountHint.googleAccounts(activity)
+            if (accounts == null) {
+                notice(R.string.googleone_account_list_failed)
+                onFailed?.invoke(null)
+                return
+            }
+            if (clearUnavailableAccount(activity, accounts)) {
+                onFailed?.invoke(null)
+                return
+            }
+        }
         productQuery?.cancel()
         productQuery = null
         if (activeQueryReportId != null) lastQueryReport?.cancel()
