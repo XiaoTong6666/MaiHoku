@@ -35,9 +35,6 @@ on:
       debug_sha256:
         value: ${{ jobs.build.outputs.debug_sha256 }}
 
-permissions:
-  contents: write
-
 defaults:
   run:
     shell: bash
@@ -78,9 +75,9 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@main
         with:
-          dependency-graph: generate-and-submit
+          dependency-graph: ${{ github.event_name == 'pull_request' && 'disabled' || 'generate-and-submit' }}
           dependency-graph-continue-on-failure: true
-          build-scan-publish: true
+          build-scan-publish: ${{ github.event_name != 'pull_request' }}
           build-scan-terms-of-use-url: https://gradle.com/terms-of-service
           build-scan-terms-of-use-agree: yes
 
@@ -90,6 +87,7 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
       - name: Configure Telegram identity
+        if: ${{ github.event_name != 'pull_request' }}
         env:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
@@ -120,7 +118,19 @@ jobs:
             echo 'org.gradle.parallel=true'
           } >> gradle.properties
 
-      - name: Restore debug keystore
+      - name: Generate temporary PR keystore
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          set -euo pipefail
+          PR_KEYSTORE="$RUNNER_TEMP/maihoku-pr.keystore"
+          keytool -genkeypair -noprompt -storetype JKS -keystore "$PR_KEYSTORE" \
+            -storepass android -keypass android -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 30 -dname "CN=MaiHoku PR Build"
+          printf '\nANDROID_DEBUG_KEYSTORE=%s\n' "$PR_KEYSTORE" >> local.properties
+          echo "MAIHOKU_SIGNING_KEYSTORE=$PR_KEYSTORE" >> "$GITHUB_ENV"
+
+      - name: Restore fixed signing keystore
+        if: ${{ github.event_name != 'pull_request' }}
         env:
           ANDROID_DEBUG_KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
         run: |
@@ -133,6 +143,7 @@ jobs:
           printf '%s' "$ANDROID_DEBUG_KEYSTORE" | base64 --decode > "$HOME/.android/debug.keystore"
           keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android \
             -alias androiddebugkey > /dev/null
+          echo "MAIHOKU_SIGNING_KEYSTORE=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
           echo "Restored and validated the fixed signing keystore."
 
       - name: Grant execute permission for gradlew
@@ -165,7 +176,7 @@ jobs:
           set -euo pipefail
           APK_SIGNER="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name apksigner -type f | sort -V | tail -n 1)"
           test -x "$APK_SIGNER"
-          EXPECTED_SHA="$(keytool -exportcert -keystore "$HOME/.android/debug.keystore" \
+          EXPECTED_SHA="$(keytool -exportcert -keystore "$MAIHOKU_SIGNING_KEYSTORE" \
             -storepass android -alias androiddebugkey | sha256sum | awk '{print $1}')"
           SIGNING_REPORT="$("$APK_SIGNER" verify --verbose --print-certs \
             app/build/outputs/apk/release/app-release.apk 2>&1)"
@@ -174,7 +185,7 @@ jobs:
             grep -Ei 'certificate.*(SHA-256|SHA256)' |
             grep -Eoi '[0-9a-f]{64}' | head -n 1 || true)"
           if [ -z "$ACTUAL_SHA" ] || [ "$EXPECTED_SHA" != "$ACTUAL_SHA" ]; then
-            echo "::error::Release APK was not signed by the restored keystore."
+            echo "::error::Release APK was not signed by the keystore selected for this build."
             echo "Expected: $EXPECTED_SHA, actual: $ACTUAL_SHA"
             exit 1
           fi

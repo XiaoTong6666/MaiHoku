@@ -1,7 +1,7 @@
 name: Build
 
 permissions:
-  contents: write
+  contents: read
 
 on:
   push:
@@ -23,16 +23,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  pr-build:
     name: Build APK
+    if: ${{ github.event_name == 'pull_request' }}
     uses: ./.github/workflows/build.yml
-    if: ${{ github.event_name != 'push' || github.event.head_commit == null || !startsWith(github.event.head_commit.message, '[skip ci]') }}
+    with:
+      java_version: '21'
+
+  build:
+    name: Build signed APK
+    if: ${{ github.event_name != 'pull_request' && (github.event_name != 'push' || github.event.head_commit == null || !startsWith(github.event.head_commit.message, '[skip ci]')) }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build.yml
     with:
       java_version: '21'
     secrets: inherit
 
   release:
     name: Publish release
+    permissions:
+      contents: write
     needs: build
     if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || startsWith(github.ref, 'refs/tags/') }}
     uses: ./.github/workflows/release.yml
@@ -53,6 +64,8 @@ jobs:
 
   xposed-release:
     name: Sync Xposed community release
+    permissions:
+      contents: write
     needs:
       - build
       - release
