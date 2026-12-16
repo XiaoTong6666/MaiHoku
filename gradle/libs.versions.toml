@@ -1,12 +1,14 @@
 [versions]
-agp = "9.1.0"
+agp = "9.5.3"
+billing = "9.2.1"
 ezxhelper = "3.2.0-preview1"
 libxposed-api = "102.0.0"
-dexkit = "2.3.0"
-spotless = "8.10.2"
-nekogram-translator = "1.5.5"
+dexkit = "2.3.1"
+spotless = "8.12.0"
+nekogram-translator = "2.1.0"
 
 [libraries]
+play-billing = { module = "com.android.billingclient:billing", version.ref = "billing" }
 libxposed-api = { module = "io.github.libxposed:api", version.ref = "libxposed-api" }
 ezxhelper-core = { module = "io.github.kyuubiran.ezxhelper:core", version.ref = "ezxhelper" }
 dexkit = { module = "org.luckypray:dexkit", version.ref = "dexkit" }

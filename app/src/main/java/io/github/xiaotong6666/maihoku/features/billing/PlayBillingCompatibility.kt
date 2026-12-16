@@ -11,6 +11,7 @@ import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingResult
 import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.PurchasesUpdatedListener
+import io.github.xiaotong6666.maihoku.BuildConfig
 import io.github.xiaotong6666.maihoku.MaiHokuLog
 import org.json.JSONArray
 import org.json.JSONObject
@@ -151,7 +152,7 @@ internal object PlayBillingCompatibility {
 
     fun report(context: Context, client: BillingClient): String = buildString {
         appendLine("Android API: ${Build.VERSION.SDK_INT}")
-        appendLine("Billing library: 9.1.0")
+        appendLine("Billing library: ${BuildConfig.PLAY_BILLING_LIBRARY_VERSION}")
         val playVersion = playStoreVersion(context)
         appendLine("Play Store: $playVersion")
         for ((label, feature) in listOf(

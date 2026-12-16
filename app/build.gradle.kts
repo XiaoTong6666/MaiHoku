@@ -42,7 +42,7 @@ val maiHokuVersionName = "1.$gitCommitCount"
 
 android {
     namespace = "io.github.xiaotong6666.maihoku"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "io.github.xiaotong6666.maihoku"
@@ -59,6 +59,7 @@ android {
         buildConfigField("int", "TELEGRAM_API_ID", telegramApiId.toString())
         buildConfigField("String", "TELEGRAM_API_HASH", "\"$escapedTelegramApiHash\"")
         buildConfigField("String", "COMMIT_HASH", "\"$gitCommitId\"")
+        buildConfigField("String", "PLAY_BILLING_LIBRARY_VERSION", "\"${libs.versions.billing.get()}\"")
     }
 
     buildFeatures {
@@ -120,10 +121,10 @@ kotlin {
 dependencies {
     compileOnly(libs.libxposed.api)
     // Billing 9.x supports per-product replacement and explicit unfetched product diagnostics.
-    implementation("com.android.billingclient:billing:9.1.0")
+    implementation(libs.play.billing)
     implementation(libs.ezxhelper.core)
     implementation(libs.dexkit)
     implementation(libs.nekogram.translator)
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
 }
