@@ -5,10 +5,12 @@ import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface.ModuleLoadedParam
 import io.github.libxposed.api.XposedModuleInterface.PackageReadyParam
 import io.github.libxposed.api.XposedModuleInterface.SystemServerStartingParam
+import io.github.xiaotong6666.maihoku.features.billing.BillingDiagnostics
 import io.github.xiaotong6666.maihoku.features.googleone.GoogleOneHook
 import io.github.xiaotong6666.maihoku.features.mimessage.host.aosp.AospMessagingHook
 import io.github.xiaotong6666.maihoku.features.mimessage.host.google.GoogleMessagesHook
 import io.github.xiaotong6666.maihoku.features.mimessage.telephony.PrivilegedSimIdentityHook
+import io.github.xiaotong6666.maihoku.features.playstore.PlayLibraryHostHook
 import io.github.xiaotong6666.maihoku.features.screenrecorder.ScreenRecorderHighFpsHook
 import io.github.xiaotong6666.maihoku.features.telegram.TelegramHook
 import io.github.xiaotong6666.maihoku.features.termux.DoubleClickDrawerHook
@@ -27,6 +29,7 @@ const val AOSP_MESSAGING_PACKAGE = "com.android.messaging"
 const val MIUI_MESSAGES_PACKAGE = "com.android.mms"
 const val AOSP_PHONE_PACKAGE = "com.android.phone"
 const val GOOGLE_ONE_PACKAGE = "com.google.android.apps.subscriptions.red"
+const val PLAY_STORE_PACKAGE = "com.android.vending"
 const val SETTINGS_PACKAGE = "com.android.settings"
 const val SYSTEM_FRAMEWORK_PACKAGE = "android"
 private val TELEGRAM_PACKAGES = setOf(
@@ -42,6 +45,7 @@ private val targetPackages = setOf(
     MIUI_MESSAGES_PACKAGE,
     AOSP_PHONE_PACKAGE,
     GOOGLE_ONE_PACKAGE,
+    PLAY_STORE_PACKAGE,
     SETTINGS_PACKAGE,
 
 ) + TELEGRAM_PACKAGES
@@ -64,6 +68,11 @@ class MainHook : XposedModule() {
     override fun onPackageReady(param: PackageReadyParam) {
         wifiServiceBootstrap.onPackageReady(param.classLoader)
         if (param.packageName !in targetPackages) return
+        if (param.packageName == GOOGLE_ONE_PACKAGE ||
+            param.packageName == PLAY_STORE_PACKAGE
+        ) {
+            BillingDiagnostics.event("Xposed", "package_ready", "target=" + param.packageName)
+        }
         EzXReflection.init(param.classLoader)
         ModuleResources.initialize(moduleApplicationInfo)
 
@@ -81,6 +90,7 @@ class MainHook : XposedModule() {
             AOSP_MESSAGING_PACKAGE -> initHooks(runtime, AospMessagingHook)
             MIUI_MESSAGES_PACKAGE, AOSP_PHONE_PACKAGE -> initHooks(runtime, PrivilegedSimIdentityHook)
             GOOGLE_ONE_PACKAGE -> initHooks(runtime, GoogleOneHook)
+            PLAY_STORE_PACKAGE -> initHooks(runtime, PlayLibraryHostHook)
             SETTINGS_PACKAGE -> initHooks(runtime, WifiSettingsHook, WifiPolicyCommitHook)
             in TELEGRAM_PACKAGES -> initHooks(runtime, TelegramHook)
         }
@@ -92,6 +102,11 @@ class MainHook : XposedModule() {
                 val key = "${runtime.packageName}:${hook.name}"
                 if (!initializedHooks.add(key)) continue
                 hook.init(runtime)
+                if (runtime.packageName == GOOGLE_ONE_PACKAGE ||
+                    runtime.packageName == PLAY_STORE_PACKAGE
+                ) {
+                    BillingDiagnostics.event("Xposed", "hook_ready", "hook=" + hook.name)
+                }
             } catch (t: Throwable) {
                 initializedHooks.remove("${runtime.packageName}:${hook.name}")
                 Log.e(TAG, "Failed to initialize hook: ${hook.name}", t)

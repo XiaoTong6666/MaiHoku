@@ -2,12 +2,15 @@ package io.github.xiaotong6666.maihoku.features.googleone.query
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Locale
 
 /** Per-SKU query outcomes; excludes purchase and offer tokens. */
 internal class GoogleOneQueryReport(
     private val requestedSkus: List<String>,
     private val startedAtMs: Long = System.currentTimeMillis(),
 ) {
+    val localeRegion: String = Locale.getDefault().country
+
     enum class Outcome(val jsonValue: String) {
         NOT_QUERIED("not_queried"),
         QUERY_FAILED("query_failed"),
@@ -33,6 +36,7 @@ internal class GoogleOneQueryReport(
         val micros: Long,
         val period: String,
         val cycles: Int,
+        val currencyCode: String = "",
     )
 
     data class Offer(
@@ -40,10 +44,14 @@ internal class GoogleOneQueryReport(
         val basePlanId: String,
         val offerId: String?,
         val phases: List<Phase>,
+        val productTitle: String = "",
+        val family: String = "",
+        val source: String = "",
     )
 
     private val outcomes = requestedSkus.associateWith { Outcome.NOT_QUERIED }.toMutableMap()
     private val offersBySku = linkedMapOf<String, List<Offer>>()
+    private val unfetchedStatusBySku = linkedMapOf<String, Int>()
     private val batchCodes = mutableListOf<Int>()
     private val billingEvents = mutableListOf<Pair<String, Int>>()
     private var unexpectedProducts = 0
@@ -65,6 +73,7 @@ internal class GoogleOneQueryReport(
         responseCode: Int,
         returnedSkus: List<String>,
         returnedOffers: List<Offer>,
+        unfetchedStatuses: Map<String, Int> = emptyMap(),
     ) {
         if (status != "running") return
         val batch = requested.toSet()
@@ -78,6 +87,9 @@ internal class GoogleOneQueryReport(
             return
         }
         val returned = returnedSkus.toSet().intersect(batch)
+        unfetchedStatuses.filterKeys { it in batch && it !in returned }.forEach { (sku, status) ->
+            unfetchedStatusBySku[sku] = status
+        }
         unexpectedProducts += returnedSkus.count { it !in batch }
         returnedProducts += returned.size
         unmatchedProducts += requested.size - returned.size
@@ -125,19 +137,43 @@ internal class GoogleOneQueryReport(
         unexpected = unexpectedProducts,
     )
 
+    /** Preserve the previous baseline if any batch failed or did not run. */
+    @Synchronized fun safeForHistory(): Boolean = status == "complete" &&
+        outcomes.values.none { it == Outcome.QUERY_FAILED || it == Outcome.NOT_QUERIED }
+
+    /** Small, non-sensitive snapshot for comparing two scans without persisting raw Billing objects. */
+    @Synchronized fun observedOffers(maxProducts: Int): Map<String, List<Offer>> = offersBySku.entries.take(maxProducts).associate { it.key to it.value.toList() }
+
+    @Synchronized fun requestedProductIds(): Set<String> = requestedSkus.toSet()
+
+    @Synchronized fun outcome(sku: String): Outcome? = outcomes[sku]
+
+    @Synchronized fun observedCurrencies(): List<String> = offersBySku.asSequence()
+        .filter { (sku, _) -> outcomes[sku] == Outcome.OFFERS }
+        .flatMap { (_, offers) -> offers.asSequence() }
+        .flatMap { it.phases.asSequence() }
+        .map { it.currencyCode.trim().uppercase(Locale.ROOT) }
+        .filter { code -> code.length == 3 && code.all { it in 'A'..'Z' } }
+        .distinct()
+        .sorted()
+        .toList()
+
     @Synchronized fun toJson(): String {
         val products = JSONArray()
         val compact = requestedSkus.size > 2_000
         var omitted = 0
         for (sku in requestedSkus) {
             val outcome = requireNotNull(outcomes[sku])
-            if (compact && (outcome == Outcome.NOT_RETURNED || outcome == Outcome.NOT_QUERIED)) {
+            if (compact && (outcome == Outcome.NOT_RETURNED || outcome == Outcome.NOT_QUERIED) &&
+                sku !in unfetchedStatusBySku
+            ) {
                 omitted++
                 continue
             }
             val item = JSONObject()
                 .put("sku", sku)
                 .put("result", outcome.jsonValue)
+            unfetchedStatusBySku[sku]?.let { item.put("unfetched_status", it) }
             val itemOffers = JSONArray()
             for (offer in offersBySku[sku].orEmpty()) {
                 val phases = JSONArray()
@@ -147,13 +183,17 @@ internal class GoogleOneQueryReport(
                             .put("formatted_price", phase.price)
                             .put("price_micros", phase.micros)
                             .put("billing_period", phase.period)
-                            .put("billing_cycles", phase.cycles),
+                            .put("billing_cycles", phase.cycles)
+                            .put("currency_code", phase.currencyCode),
                     )
                 }
                 itemOffers.put(
                     JSONObject()
                         .put("base_plan_id", offer.basePlanId)
                         .put("offer_id", offer.offerId ?: JSONObject.NULL)
+                        .put("product_title", offer.productTitle)
+                        .put("family", offer.family)
+                        .put("candidate_source", offer.source)
                         .put("pricing_phases", phases),
                 )
             }
@@ -164,6 +204,8 @@ internal class GoogleOneQueryReport(
             .put("started_at_ms", startedAtMs)
             .put("finished_at_ms", finishedAtMs ?: JSONObject.NULL)
             .put("status", status)
+            .put("app_locale_region_at_query_start", localeRegion.ifBlank { null } ?: JSONObject.NULL)
+            .put("observed_quote_currencies", JSONArray(observedCurrencies()))
             .put("failed_batch", failedBatch ?: JSONObject.NULL)
             .put("batch_response_codes", JSONArray(batchCodes))
             .put("compact_results", compact)

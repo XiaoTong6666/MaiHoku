@@ -1,4 +1,4 @@
 minApiVersion=102
 targetApiVersion=102
 staticScope=true
-description=Xiaomi network messaging, Google One offer inspector, Screen Recorder, Termux, and Telegram hooks
+description=Xiaomi messaging, Google One and Play Store read-only subscription diagnostics, Screen Recorder, Termux, and Telegram hooks

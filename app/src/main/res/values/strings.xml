@@ -1,5 +1,35 @@
 <resources>
     <string name="app_name" translatable="false">MaiHoku</string>
+    <string name="play_observer_description">Optionally observe Google Play checkout prices/status and visible Google One plan/storage labels. No passwords are captured and no purchase buttons are clicked.</string>
+    <string name="play_diagnostics_title">MaiHoku · Play diagnostics</string>
+    <string name="play_diagnostics_refresh">Refresh last Play observation</string>
+    <string name="play_diagnostics_accessibility">Enable optional checkout observer</string>
+    <string name="play_diagnostics_subscriptions">Open Google Play subscriptions</string>
+    <string name="play_diagnostics_region">Open Play account settings</string>
+    <string name="play_diagnostics_network">Read network / proxy / region signals</string>
+    <string name="play_diagnostics_vpn">Open VPN settings</string>
+    <string name="play_diagnostics_play_ipc">Read Play subscription cache via IPC (no root)</string>
+    <string name="play_diagnostics_launch_play">Open Play Store to activate scoped hook</string>
+    <string name="play_diagnostics_play_not_installed">Google Play Store is not installed.</string>
+    <string name="play_diagnostics_cache_loading">Reading local Play cache…</string>
+    <string name="play_diagnostics_clear">Clear observed checkout facts</string>
+    <string name="play_assist_click_once">MaiHoku · click Subscribe once</string>
+    <string name="play_assist_no_unique_button">Could not find exactly one safe Play purchase button. No click sent.</string>
+    <string name="play_diagnostics_assist_enable">Allow one assisted Subscribe click</string>
+    <string name="play_diagnostics_assist_disable">Cancel assisted click</string>
+    <string name="play_diagnostics_assist_warning">After checking the actual Play checkout amount, a labelled MaiHoku button appears over the checkout. Tapping it sends ONE click to the native Play Subscribe button. This may create a real charged subscription. It never handles passwords or retries automatically. Continue?</string>
+    <string name="play_diagnostics_assist_armed">A one-time assisted Subscribe click is armed. Cancel it here if no longer needed.</string>
+    <string name="play_diagnostics_assist_waiting_amount">The checkout is visible, but today’s amount was not recognized. The assisted button stays hidden until an explicit amount-due-today label is observed.</string>
+    <string name="play_diagnostics_relevant_labels">Sanitized checkout labels used for diagnosis:</string>
+    <string name="play_diagnostics_relevant_labels_missing">No sanitized checkout labels were retained for this older observation. Reopen a Play checkout to capture the current wording.</string>
+    <string name="play_diagnostics_observer_enabled">Accessibility checkout observer: enabled</string>
+    <string name="play_diagnostics_observer_disabled">Accessibility checkout observer: disabled. Re-enable MaiHoku in Accessibility settings after reinstall/update.</string>
+    <string name="play_diagnostics_assist_observer_disabled">The one-time click authorization is saved, but it cannot work while the accessibility observer is disabled.</string>
+    <string name="play_diagnostics_clear_confirm">Clear locally stored checkout observations?</string>
+    <string name="play_diagnostics_no_snapshot">No Play checkout observation. Enable the accessibility service explicitly, then open Google Play. No purchase buttons are clicked.</string>
+    <string name="play_diagnostics_last_seen">Observed</string>
+    <string name="play_diagnostics_disclaimer">The amount may be one of several prices, NOT necessarily the amount due today. Confirm in Google Play; local UI data does not prove a subscription or refund.</string>
+    <string name="play_diagnostics_open_failed">Unable to open page: %1$s</string>
     <string name="telegram_mutual_contact">Mutual contact</string>
     <string name="telegram_mutual_contact_description">This contact is mutual</string>
     <string name="telegram_copy_id">Copy ID</string>
@@ -58,4 +88,9 @@
     <string name="wifi_security_type_wpa3_enterprise">WPA3-Enterprise</string>
     <string name="wifi_security_type_wpa2_enterprise">WPA2-Enterprise</string>
     <string name="wifi_security_type_wep">WEP</string>
+    <string name="play_diagnostics_capabilities">Check Play Billing service capabilities</string>
+    <string name="play_diagnostics_capabilities_loading">Checking Play Billing service…</string>
+    <string name="play_diagnostics_plan_a_check">Plan A native environment check</string>
+    <string name="play_diagnostics_open_google_one">Open Google One</string>
+    <string name="play_diagnostics_google_one_missing">Google One not installed or visible.</string>
 </resources>

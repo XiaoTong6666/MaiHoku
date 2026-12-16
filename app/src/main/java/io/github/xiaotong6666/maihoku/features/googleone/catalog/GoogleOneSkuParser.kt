@@ -17,21 +17,6 @@ internal object GoogleOneSkuParser {
     private val separator = Regex("[\\s,;，；]+")
     private val productIdPattern = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 
-    val defaultProducts = listOf(
-        "g1.play.20tb",
-        "g1.play.ai.pro",
-        "g1.30tb",
-        "g1.2tb.ai.subs_variant",
-        "g1.2tb.ai.18months_eft",
-        "g1.2tb.ai.15months_eft",
-        "g1.2tb.ai.12months_eft",
-        "g1.2tb.ai.6months_eft",
-        "g1.2tb.ai.4months_eft",
-        "g1.2tb.ai.3months_eft",
-        "g1.2tb.ai.2months_eft",
-        "g1.2tb.ai.1month_eft",
-    )
-
     fun parse(input: String): List<String> {
         if (input.length > MAX_INPUT_LENGTH) throw InvalidInput(InputError.TOO_LONG)
         val tokens = input.trim().split(separator).filter(String::isNotBlank)

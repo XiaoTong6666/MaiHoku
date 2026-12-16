@@ -2,7 +2,15 @@ package io.github.xiaotong6666.maihoku.features.googleone.catalog
 
 /** Generates candidates from Google One's observed and historical SKU formats. */
 internal object GoogleOneSkuDiscovery {
-    enum class Family { OBSERVED, FREE_TRIAL, INTRO_PRICE, MIXED }
+    enum class Family { OBSERVED, ARCHIVE, FREE_TRIAL, INTRO_PRICE, MIXED }
+    enum class ScanPreset {
+        OBSERVED,
+        RESEARCH_ARCHIVE,
+        FREE_TRIAL,
+        DISCOUNT,
+        AI_ULTRA,
+        MIXED,
+    }
 
     val paidPresets = listOf(
         "g1.2tb.ai.12months_ip_90p",
@@ -99,14 +107,59 @@ internal object GoogleOneSkuDiscovery {
     }
 
     fun candidates(family: Family): List<String> {
-        val known = GoogleOneSkuParser.defaultProducts.asSequence()
+        val known = GoogleOneSkuCatalog.defaultProducts.asSequence()
         val presets = paidPresets.asSequence()
         val observed = GoogleOneObservedSkus.productIds.asSequence()
+        val archive = GoogleOneSkuCatalog.archiveCandidates.asSequence()
         return when (family) {
             Family.OBSERVED -> known + observed + presets
-            Family.FREE_TRIAL -> known + priorityFreeCandidates() + observed.filter { "_ip" !in it } + freeCandidates()
-            Family.INTRO_PRICE -> known + priorityPaidCandidates() + observed.filter { "_ip" in it || "_eft" !in it } + presets + paidCandidates()
-            Family.MIXED -> known + priorityFreeCandidates() + priorityPaidCandidates() + observed + presets + freeCandidates() + paidCandidates()
+            Family.ARCHIVE -> known + archive + observed
+            Family.FREE_TRIAL -> known + priorityFreeCandidates() + archive.filter { "_ip" !in it } + observed.filter { "_ip" !in it } + freeCandidates()
+            Family.INTRO_PRICE -> known + priorityPaidCandidates() + archive.filter { "_ip" in it || "_eft" !in it } + observed.filter { "_ip" in it || "_eft" !in it } + presets + paidCandidates()
+            Family.MIXED -> known + priorityFreeCandidates() + priorityPaidCandidates() + archive + observed + presets + freeCandidates() + paidCandidates()
         }.distinct().toList()
     }
+
+    /**
+     * User-facing scan groups. Historical research vectors stay in Kotlin and are folded
+     * into the matching functional group instead of being exposed as a second scanner UI.
+     */
+    fun candidates(preset: ScanPreset): List<String> = when (preset) {
+        ScanPreset.OBSERVED -> candidates(Family.OBSERVED)
+
+        ScanPreset.RESEARCH_ARCHIVE -> merge(
+            candidates(Family.ARCHIVE),
+            ArchiveSkuProfiles.candidates(ArchiveSkuProfiles.Profile.SWEEP),
+            ArchiveSkuProfiles.candidates(ArchiveSkuProfiles.Profile.NEW_SCAN),
+            ArchiveSkuProfiles.candidates(ArchiveSkuProfiles.Profile.NEW_SCAN_ALL),
+            ArchiveSkuProfiles.candidates(ArchiveSkuProfiles.Profile.NEW_DIFF),
+        )
+
+        ScanPreset.FREE_TRIAL -> candidates(Family.FREE_TRIAL)
+
+        ScanPreset.DISCOUNT -> merge(
+            candidates(Family.INTRO_PRICE),
+            ArchiveSkuProfiles.candidates(ArchiveSkuProfiles.Profile.INTRO_PRICE),
+            ArchiveSkuProfiles.candidates(ArchiveSkuProfiles.Profile.BLACK_FRIDAY),
+        )
+
+        ScanPreset.AI_ULTRA -> merge(
+            ArchiveSkuProfiles.candidates(ArchiveSkuProfiles.Profile.ULTRA_NARROW),
+            ArchiveSkuProfiles.candidates(ArchiveSkuProfiles.Profile.ULTRA_WIDE),
+            ArchiveSkuProfiles.candidates(ArchiveSkuProfiles.Profile.AI_PRO),
+            ArchiveSkuProfiles.candidates(ArchiveSkuProfiles.Profile.UPGRADE_PROBE),
+        )
+
+        ScanPreset.MIXED -> merge(
+            candidates(ScanPreset.OBSERVED),
+            candidates(ScanPreset.RESEARCH_ARCHIVE),
+            candidates(ScanPreset.FREE_TRIAL),
+            candidates(ScanPreset.DISCOUNT),
+            candidates(ScanPreset.AI_ULTRA),
+        )
+    }
+
+    fun highlightAnyFreePhase(preset: ScanPreset?): Boolean = preset == ScanPreset.DISCOUNT
+
+    private fun merge(vararg groups: List<String>): List<String> = groups.asSequence().flatten().distinct().toList()
 }

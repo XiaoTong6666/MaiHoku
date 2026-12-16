@@ -1,5 +1,35 @@
 <resources>
     <string name="telegram_mutual_contact">双向联系人</string>
+    <string name="play_observer_description">可选地观察Google Play收银台价格/状态，以及Google One可见方案与容量文本；不读取密码，也不自动点击购买。</string>
+    <string name="play_diagnostics_title">MaiHoku · Play诊断</string>
+    <string name="play_diagnostics_refresh">刷新最近一次Play观察</string>
+    <string name="play_diagnostics_accessibility">开启可选收银台观察服务</string>
+    <string name="play_diagnostics_subscriptions">打开Google Play订阅管理</string>
+    <string name="play_diagnostics_region">打开Play账号设置</string>
+    <string name="play_diagnostics_network">读取网络／代理／地区线索</string>
+    <string name="play_diagnostics_vpn">打开VPN设置</string>
+    <string name="play_diagnostics_play_ipc">通过Play进程读取订阅缓存（IPC，无Root）</string>
+    <string name="play_diagnostics_launch_play">打开Play商店并启动Hook</string>
+    <string name="play_diagnostics_play_not_installed">设备没有安装Google Play商店。</string>
+    <string name="play_diagnostics_cache_loading">正在读取本地Play缓存…</string>
+    <string name="play_diagnostics_clear">清除收银台观察数据</string>
+    <string name="play_assist_click_once">MaiHoku · 代点一次订阅</string>
+    <string name="play_assist_no_unique_button">没有找到唯一可确认的Play购买按钮，未执行点击。</string>
+    <string name="play_diagnostics_assist_enable">授权一次辅助点击订阅</string>
+    <string name="play_diagnostics_assist_disable">取消辅助点击授权</string>
+    <string name="play_diagnostics_assist_warning">核对Play收银台实际应付金额后，MaiHoku会显示标识清楚的辅助按钮。你点击它时，仅向Play原生订阅按钮发送一次点击，这可能真的创建付费订阅。不会代输密码或自动重试。是否授权？</string>
+    <string name="play_diagnostics_assist_armed">已授权一次辅助点击，请在不需要时取消。</string>
+    <string name="play_diagnostics_assist_waiting_amount">已看到收银台和订阅按钮，但尚未识别到“今天应付金额”。在出现明确的今日应付金额前，辅助按钮会保持隐藏。</string>
+    <string name="play_diagnostics_relevant_labels">用于诊断的脱敏收银台文本：</string>
+    <string name="play_diagnostics_relevant_labels_missing">这条旧观察没有保存脱敏收银台文本。重新打开一次 Play 收银台即可记录当前版本的实际文案。</string>
+    <string name="play_diagnostics_observer_enabled">无障碍收银台观察服务：已启用</string>
+    <string name="play_diagnostics_observer_disabled">无障碍收银台观察服务：未启用。重新安装或更新 MaiHoku 后，请在无障碍设置中重新启用。</string>
+    <string name="play_diagnostics_assist_observer_disabled">一次辅助点击授权仍已保存，但无障碍观察服务未启用时无法生效。</string>
+    <string name="play_diagnostics_clear_confirm">清除本地保存的收银台观察记录？</string>
+    <string name="play_diagnostics_no_snapshot">尚未观察到Play收银台。请明确授权开启无障碍观察服务，再打开Play商店。不会自动点击购买。</string>
+    <string name="play_diagnostics_last_seen">观察时间</string>
+    <string name="play_diagnostics_disclaimer">识别到的金额可能只是页面中的一个报价，不一定是今天应付金额。以Play结算页为准；本地UI不足以证明订阅有效或退款。</string>
+    <string name="play_diagnostics_open_failed">无法打开页面：%1$s</string>
     <string name="telegram_mutual_contact_description">此联系人是双向联系人</string>
     <string name="telegram_copy_id">复制 ID</string>
     <string name="telegram_copy_dc">复制 DC：%1$s</string>
@@ -57,4 +87,9 @@
     <string name="wifi_security_type_wpa3_enterprise">WPA3-企业级</string>
     <string name="wifi_security_type_wpa2_enterprise">WPA2-企业级</string>
     <string name="wifi_security_type_wep">WEP</string>
+    <string name="play_diagnostics_capabilities">检查Play Billing服务兼容性</string>
+    <string name="play_diagnostics_capabilities_loading">正在检查Play Billing服务…</string>
+    <string name="play_diagnostics_plan_a_check">Plan A原生环境自检</string>
+    <string name="play_diagnostics_open_google_one">打开Google One</string>
+    <string name="play_diagnostics_google_one_missing">Google One未安装或无法访问。</string>
 </resources>

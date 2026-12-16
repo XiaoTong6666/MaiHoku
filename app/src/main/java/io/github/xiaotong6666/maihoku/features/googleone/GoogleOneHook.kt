@@ -8,6 +8,8 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
 import io.github.xiaotong6666.maihoku.R
+import io.github.xiaotong6666.maihoku.features.billing.BillingDiagnostics
+import io.github.xiaotong6666.maihoku.features.googleone.billing.HostBillingAdapter
 import io.github.xiaotong6666.maihoku.hook.BaseHook
 import io.github.xiaotong6666.maihoku.hook.HookRuntime
 import io.github.xiaotong6666.maihoku.hook.ModuleResources
@@ -23,13 +25,41 @@ object GoogleOneHook : BaseHook() {
     private val sessions = WeakHashMap<Activity, GoogleOneBillingSession>()
 
     override fun init(runtime: HookRuntime) {
+        val trace = HostBillingAdapter.installObserver(runtime)
+        BillingDiagnostics.event(
+            "GoogleOne",
+            "host_billing_trace_state",
+            "found=${trace.found} installed=${trace.installed} total=${trace.total} " +
+                "listenerConstructors=${trace.listenerConstructorsInstalled}/${trace.listenerConstructorsFound} " +
+                "listenerImplementations=${trace.listenerImplementationsInstalled}/${trace.listenerImplementationsFound} " +
+                "hostPurchase=${trace.purchase} hostBilling=unmodified",
+        )
+        HostBillingAdapter.describeObserved().forEach { shape ->
+            BillingDiagnostics.event("GoogleOne", "host_billing_method", shape)
+        }
         runtime.hooks.method(
             Activity::class.java.getDeclaredMethod("onResume"),
             "googleone.activity.resume",
         ) {
             after {
                 val activity = thisObject as? Activity ?: return@after
-                activity.runOnUiThread { installButton(activity) }
+                activity.runOnUiThread {
+                    GoogleOneVisibleEvidence.record(
+                        activity.applicationContext,
+                        GoogleOneVisibleEvidence.collect(activity),
+                    )
+                    installButton(activity)
+                    sessions[activity]?.onHostResumed()
+                }
+            }
+        }
+        runtime.hooks.method(
+            Activity::class.java.getDeclaredMethod("onPause"),
+            "googleone.activity.pause",
+        ) {
+            after {
+                val activity = thisObject as? Activity ?: return@after
+                sessions[activity]?.onHostPaused()
             }
         }
         runtime.hooks.method(
@@ -66,6 +96,7 @@ object GoogleOneHook : BaseHook() {
             }
             setOnClickListener {
                 if (activity.isFinishing || activity.isDestroyed) return@setOnClickListener
+                BillingDiagnostics.event("GoogleOne", "menu_open")
                 val session = sessions.getOrPut(activity) { GoogleOneBillingSession(activity) }
                 session.showMenu()
             }
@@ -79,5 +110,6 @@ object GoogleOneHook : BaseHook() {
             bottomMargin = dp(88)
         }
         decor.addView(button, layout)
+        BillingDiagnostics.event("GoogleOne", "button_installed", "activity=" + activity.javaClass.simpleName)
     }
 }

@@ -48,7 +48,11 @@ android {
         applicationId = "io.github.xiaotong6666.maihoku"
         minSdk = 26
         targetSdk = 36
-        versionCode = gitCommitCount
+        testInstrumentationRunner = "io.github.xiaotong6666.maihoku.PlayIpcProbeRunner"
+        // Optional local debug-install override for a device already running a newer test APK.
+        // Normal builds continue to use the commit count; this does not modify release numbering.
+        versionCode = providers.gradleProperty("maihokuTestVersionCode").orNull
+            ?.toIntOrNull()?.takeIf { it > gitCommitCount } ?: gitCommitCount
         versionName = maiHokuVersionName
 
         buildConfigField("boolean", "TELEGRAM_IDENTITY_CONFIGURED", telegramIdentityConfigured.toString())
@@ -115,8 +119,8 @@ kotlin {
 
 dependencies {
     compileOnly(libs.libxposed.api)
-    // Keep the same billing protocol as the existing google-ultra Frida implementation.
-    implementation("com.android.billingclient:billing:5.2.1")
+    // Billing 9.x supports per-product replacement and explicit unfetched product diagnostics.
+    implementation("com.android.billingclient:billing:9.1.0")
     implementation(libs.ezxhelper.core)
     implementation(libs.dexkit)
     implementation(libs.nekogram.translator)

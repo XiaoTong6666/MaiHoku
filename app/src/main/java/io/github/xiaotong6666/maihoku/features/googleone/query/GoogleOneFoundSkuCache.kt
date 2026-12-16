@@ -3,7 +3,7 @@ package io.github.xiaotong6666.maihoku.features.googleone.query
 import android.content.Context
 import org.json.JSONObject
 
-/** Stores historical SKU matches, not checkout tokens or eligibility. */
+/** Cache of historical SKU matches. */
 internal class GoogleOneFoundSkuCache(context: Context) {
     data class Entry(
         val sku: String,

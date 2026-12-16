@@ -1,5 +1,7 @@
 package io.github.xiaotong6666.maihoku.features.googleone.billing
 
+import java.math.BigDecimal
+import java.math.BigInteger
 import kotlin.math.roundToInt
 
 /** Billing phase values used for display. */
@@ -8,9 +10,24 @@ internal data class OfferPhase(
     val formattedPrice: String,
     val billingPeriod: String,
     val billingCycles: Int,
+    val currencyCode: String = "",
 )
 
 internal object OfferPricing {
+    data class FiniteCharges(val currency: String, val amount: String)
+
+    /** Sum of finite paid pricing phases. */
+    fun finiteCharges(phases: List<OfferPhase>): FiniteCharges? {
+        val paid = phases.filter { it.billingCycles > 0 && it.amountMicros > 0 }
+        if (paid.isEmpty()) return null
+        val currencies = paid.map { it.currencyCode }.distinct()
+        if (currencies.size != 1 || currencies.first().isBlank()) return null
+        val total = paid.fold(BigInteger.ZERO) { sum, phase ->
+            sum + BigInteger.valueOf(phase.amountMicros) * BigInteger.valueOf(phase.billingCycles.toLong())
+        }
+        return FiniteCharges(currencies.single(), BigDecimal(total, 6).stripTrailingZeros().toPlainString())
+    }
+
     private val yearMonthPeriod = Regex("^P(?:(\\d+)Y)?(?:(\\d+)M)?$")
     private val weekDayPeriod = Regex("^P(?:(\\d+)W)?(?:(\\d+)D)?$")
 
